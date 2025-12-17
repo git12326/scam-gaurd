@@ -43,12 +43,65 @@ const harmfulMessages = [
 ];
 
 const attachmentTypes = [
-  { filename: 'document.pdf', fileType: '.pdf', fileSize: 245000, hash: 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6' },
-  { filename: 'image.jpg', fileType: '.jpg', fileSize: 1024000, hash: 'b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7' },
-  { filename: 'report.docx', fileType: '.docx', fileSize: 512000, hash: 'c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8' },
-  { filename: 'malware.exe', fileType: '.exe', fileSize: 2048000, hash: 'd4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9' },
-  { filename: 'suspicious.apk', fileType: '.apk', fileSize: 5120000, hash: 'e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0' },
-  { filename: 'script.bat', fileType: '.bat', fileSize: 8192, hash: 'f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1' },
+  { 
+    filename: 'document.pdf', 
+    fileType: '.pdf', 
+    fileSize: 245000, 
+    hash: 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6',
+    isSafe: true
+  },
+  { 
+    filename: 'vacation-photo.jpg', 
+    fileType: '.jpg', 
+    fileSize: 1024000, 
+    hash: 'b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7',
+    imageUrl: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop',
+    isSafe: true
+  },
+  { 
+    filename: 'family-picture.jpg', 
+    fileType: '.jpg', 
+    fileSize: 892000, 
+    hash: 'g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2',
+    imageUrl: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?w=800&h=600&fit=crop',
+    isSafe: true
+  },
+  { 
+    filename: 'report.docx', 
+    fileType: '.docx', 
+    fileSize: 512000, 
+    hash: 'c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8',
+    isSafe: true
+  },
+  { 
+    filename: 'suspicious-image.jpg', 
+    fileType: '.jpg', 
+    fileSize: 2048000, 
+    hash: 'h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3',
+    imageUrl: 'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=800&h=600&fit=crop',
+    isSafe: false
+  },
+  { 
+    filename: 'malware.exe', 
+    fileType: '.exe', 
+    fileSize: 2048000, 
+    hash: 'd4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9',
+    isSafe: false
+  },
+  { 
+    filename: 'suspicious.apk', 
+    fileType: '.apk', 
+    fileSize: 5120000, 
+    hash: 'e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0',
+    isSafe: false
+  },
+  { 
+    filename: 'script.bat', 
+    fileType: '.bat', 
+    fileSize: 8192, 
+    hash: 'f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1',
+    isSafe: false
+  },
 ];
 
 export function generateRandomMessage(): {

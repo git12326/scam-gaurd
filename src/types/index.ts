@@ -17,6 +17,8 @@ export interface Attachment {
   fileType: string;
   fileSize: number;
   hash?: string;
+  imageUrl?: string;
+  isSafe?: boolean;
 }
 
 export interface VirusTotalResult {

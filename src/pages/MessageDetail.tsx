@@ -7,6 +7,7 @@ import { Separator } from '@/components/ui/separator';
 import { ArrowLeft, Ban, Check, Paperclip, Shield, AlertTriangle, ShieldAlert, Trash2 } from 'lucide-react';
 import { ThreatBadge } from '@/components/message/ThreatBadge';
 import { MessageContent } from '@/components/message/MessageContent';
+import { ImageViewer } from '@/components/message/ImageViewer';
 import type { Message } from '@/types';
 import { messagesApi, settingsApi } from '@/db/api';
 import { useToast } from '@/hooks/use-toast';
@@ -290,25 +291,51 @@ export default function MessageDetail() {
                     <Paperclip className="w-4 h-4" />
                     Attachments ({message.attachments.length})
                   </h3>
-                  <div className="space-y-2">
+                  <div className="space-y-4">
                     {message.attachments.map((attachment, index) => (
-                      <Card key={index}>
-                        <CardContent className="p-4">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="font-medium">{attachment.filename}</p>
-                              <p className="text-sm text-muted-foreground">
-                                {attachment.fileType} • {(attachment.fileSize / 1024).toFixed(2)} KB
-                              </p>
+                      attachment.imageUrl ? (
+                        <ImageViewer
+                          key={index}
+                          attachment={attachment}
+                        />
+                      ) : (
+                        <Card key={index}>
+                          <CardContent className="p-4">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="font-medium">{attachment.filename}</p>
+                                <p className="text-sm text-muted-foreground">
+                                  {attachment.fileType} • {(attachment.fileSize / 1024).toFixed(2)} KB
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {attachment.isSafe !== undefined && (
+                                  <Badge
+                                    variant={attachment.isSafe ? 'default' : 'destructive'}
+                                  >
+                                    {attachment.isSafe ? (
+                                      <>
+                                        <Shield className="w-3 h-3 mr-1" />
+                                        Safe
+                                      </>
+                                    ) : (
+                                      <>
+                                        <AlertTriangle className="w-3 h-3 mr-1" />
+                                        Suspicious
+                                      </>
+                                    )}
+                                  </Badge>
+                                )}
+                                {attachment.hash && (
+                                  <Badge variant="outline" className="font-mono text-xs">
+                                    {attachment.hash.substring(0, 8)}...
+                                  </Badge>
+                                )}
+                              </div>
                             </div>
-                            {attachment.hash && (
-                              <Badge variant="outline" className="font-mono text-xs">
-                                {attachment.hash.substring(0, 8)}...
-                              </Badge>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
+                          </CardContent>
+                        </Card>
+                      )
                     ))}
                   </div>
                 </div>

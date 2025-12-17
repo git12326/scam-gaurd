@@ -6,6 +6,7 @@ import { Ban, Check, Paperclip, ExternalLink } from 'lucide-react';
 import type { Message } from '@/types';
 import { ThreatBadge } from './ThreatBadge';
 import { MessageContent } from './MessageContent';
+import { ImageViewer } from './ImageViewer';
 import { messagesApi } from '@/db/api';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -66,6 +67,7 @@ export function MessageCard({ message, onActionTaken, compact = false }: Message
   };
 
   const timestamp = new Date(message.timestamp).toLocaleString();
+  const hasImages = message.attachments?.some(att => att.imageUrl);
 
   return (
     <Card
@@ -101,6 +103,19 @@ export function MessageCard({ message, onActionTaken, compact = false }: Message
             blurredPhrases={message.blurred_phrases || []}
           />
         </div>
+
+        {hasImages && (
+          <div className="space-y-3">
+            {message.attachments
+              ?.filter(att => att.imageUrl)
+              .map((attachment, index) => (
+                <ImageViewer
+                  key={index}
+                  attachment={attachment}
+                />
+              ))}
+          </div>
+        )}
 
         {message.threat_score > 0 && (
           <div className="flex items-center gap-2">
