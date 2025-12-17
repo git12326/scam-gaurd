@@ -1,4 +1,7 @@
-import SamplePage from './pages/SamplePage';
+import Dashboard from './pages/Dashboard';
+import MessageDetail from './pages/MessageDetail';
+import History from './pages/History';
+import Settings from './pages/Settings';
 import type { ReactNode } from 'react';
 
 interface RouteConfig {
@@ -10,10 +13,29 @@ interface RouteConfig {
 
 const routes: RouteConfig[] = [
   {
-    name: 'Sample Page',
+    name: 'Dashboard',
     path: '/',
-    element: <SamplePage />
-  }
+    element: <Dashboard />,
+    visible: true,
+  },
+  {
+    name: 'Message Detail',
+    path: '/message/:id',
+    element: <MessageDetail />,
+    visible: false,
+  },
+  {
+    name: 'History',
+    path: '/history',
+    element: <History />,
+    visible: true,
+  },
+  {
+    name: 'Settings',
+    path: '/settings',
+    element: <Settings />,
+    visible: true,
+  },
 ];
 
 export default routes;
