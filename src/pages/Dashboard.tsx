@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Plus, Scan, History, Settings as SettingsIcon, Shield, AlertTriangle, ShieldAlert, Eye } from 'lucide-react';
+import { Plus, Scan, History, Settings as SettingsIcon, Shield, AlertTriangle, ShieldAlert, Eye, Play, Pause } from 'lucide-react';
 import { MessageCard } from '@/components/message/MessageCard';
 import { StatCard } from '@/components/message/StatCard';
 import { ThreatNotification } from '@/components/message/ThreatNotification';
@@ -13,6 +13,8 @@ import { generateRandomMessage } from '@/services/messageGenerator';
 import { analyzeThreat, extractUrls } from '@/services/threatAnalysis';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -23,10 +25,32 @@ export default function Dashboard() {
   const [generating, setGenerating] = useState(false);
   const [notification, setNotification] = useState<Message | null>(null);
   const [activeTab, setActiveTab] = useState('all');
+  const [autoGenerate, setAutoGenerate] = useState(false);
+  const [generationInterval, setGenerationInterval] = useState(5000);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (autoGenerate) {
+      intervalRef.current = setInterval(() => {
+        handleGenerateMessage();
+      }, generationInterval);
+    } else {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    }
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [autoGenerate, generationInterval]);
 
   const loadData = async () => {
     setLoading(true);
@@ -40,6 +64,8 @@ export default function Dashboard() {
   };
 
   const handleGenerateMessage = async () => {
+    if (generating) return;
+    
     setGenerating(true);
     try {
       const generated = generateRandomMessage();
@@ -67,26 +93,30 @@ export default function Dashboard() {
       const created = await messagesApi.create(newMessage);
       
       if (created) {
-        setMessages(prev => [created, ...prev]);
+        setMessages(prev => [created, ...prev.slice(0, 19)]);
         
         if (created.classification !== 'safe') {
           setNotification(created);
         }
 
-        toast({
-          title: 'Message Scanned',
-          description: `Classification: ${created.classification.toUpperCase()}`,
-        });
+        if (!autoGenerate) {
+          toast({
+            title: 'Message Scanned',
+            description: `Classification: ${created.classification.toUpperCase()}`,
+          });
+        }
 
         await loadData();
       }
     } catch (error) {
       console.error('Error generating message:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to generate and scan message.',
-        variant: 'destructive',
-      });
+      if (!autoGenerate) {
+        toast({
+          title: 'Error',
+          description: 'Failed to generate and scan message.',
+          variant: 'destructive',
+        });
+      }
     } finally {
       setGenerating(false);
     }
@@ -102,6 +132,22 @@ export default function Dashboard() {
       });
       setNotification(null);
       await loadData();
+    }
+  };
+
+  const toggleAutoGenerate = () => {
+    const newValue = !autoGenerate;
+    setAutoGenerate(newValue);
+    if (newValue) {
+      toast({
+        title: 'Auto-Generation Started',
+        description: `Generating messages every ${generationInterval / 1000} seconds`,
+      });
+    } else {
+      toast({
+        title: 'Auto-Generation Stopped',
+        description: 'Manual generation only',
+      });
     }
   };
 
@@ -182,16 +228,43 @@ export default function Dashboard() {
 
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
               <CardTitle>Message Feed</CardTitle>
-              <Button
-                onClick={handleGenerateMessage}
-                disabled={generating}
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                {generating ? 'Scanning...' : 'Generate Message'}
-              </Button>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="auto-generate"
+                    checked={autoGenerate}
+                    onCheckedChange={toggleAutoGenerate}
+                  />
+                  <Label htmlFor="auto-generate" className="flex items-center gap-2 cursor-pointer">
+                    {autoGenerate ? (
+                      <>
+                        <Pause className="w-4 h-4" />
+                        Auto-Generating
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-4 h-4" />
+                        Auto-Generate
+                      </>
+                    )}
+                  </Label>
+                </div>
+                <Button
+                  onClick={handleGenerateMessage}
+                  disabled={generating || autoGenerate}
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  {generating ? 'Scanning...' : 'Generate Message'}
+                </Button>
+              </div>
             </div>
+            {autoGenerate && (
+              <p className="text-sm text-muted-foreground mt-2">
+                Automatically generating messages every {generationInterval / 1000} seconds
+              </p>
+            )}
           </CardHeader>
           <CardContent>
             <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -230,12 +303,16 @@ export default function Dashboard() {
                     <Shield className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
                     <h3 className="text-lg font-semibold mb-2">No Messages</h3>
                     <p className="text-muted-foreground mb-4">
-                      Generate a message to start scanning
+                      {autoGenerate 
+                        ? 'Messages will appear automatically...' 
+                        : 'Generate a message to start scanning'}
                     </p>
-                    <Button onClick={handleGenerateMessage} disabled={generating}>
-                      <Plus className="w-4 h-4 mr-2" />
-                      Generate Message
-                    </Button>
+                    {!autoGenerate && (
+                      <Button onClick={handleGenerateMessage} disabled={generating}>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Generate Message
+                      </Button>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-4">

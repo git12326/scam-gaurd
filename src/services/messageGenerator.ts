@@ -22,31 +22,33 @@ const safeMessages = [
   'Happy birthday! Hope you have a great day.',
   'The project deadline has been extended to next month.',
   'Great job on the presentation!',
+  'Check out this article: https://example.com/article',
+  'Here is the report you requested.',
 ];
 
 const suspiciousMessages = [
-  'URGENT: Your account needs verification immediately!',
-  'Congratulations! You have won a prize in our lottery!',
-  'Click here to claim your free gift card now!',
-  'Limited time offer - act now before it expires!',
-  'Your package is waiting, verify account to receive it.',
-  'Suspicious activity detected on your account, reset password now.',
+  'URGENT: Your account needs verification immediately! Visit https://verify-account-now.com',
+  'Congratulations! You have won a prize in our lottery! Click here to claim: https://lottery-winner.com',
+  'Click here to claim your free gift card now! https://free-giftcard.com',
+  'Limited time offer - act now before it expires! https://limited-offer.com',
+  'Your package is waiting, verify account to receive it. https://package-verify.com',
+  'Suspicious activity detected on your account, reset password now. https://reset-password-urgent.com',
 ];
 
 const harmfulMessages = [
-  'URGENT WINNER ALERT! You won $1,000,000 in our lottery! Click here immediately to claim your prize before it expires!',
-  'ACCOUNT SUSPENDED! Suspicious activity detected. Verify account now or lose access permanently! Click here urgently!',
-  'Congratulations winner! Free money waiting! Act now, limited time! Click here to claim your prize immediately!',
-  'URGENT: Confirm identity now! Your account will be suspended! Click here to verify account and reset password!',
+  'URGENT WINNER ALERT! You won $1,000,000 in our lottery! Click here immediately to claim your prize before it expires! https://claim-prize-now.com/winner',
+  'ACCOUNT SUSPENDED! Suspicious activity detected. Verify account now or lose access permanently! Click here urgently! https://account-suspended.com/verify',
+  'Congratulations winner! Free money waiting! Act now, limited time! Click here to claim your prize immediately! https://free-money-claim.com',
+  'URGENT: Confirm identity now! Your account will be suspended! Click here to verify account and reset password! https://confirm-identity-urgent.com',
 ];
 
 const attachmentTypes = [
-  { filename: 'document.pdf', fileType: '.pdf', fileSize: 245000 },
-  { filename: 'image.jpg', fileType: '.jpg', fileSize: 1024000 },
-  { filename: 'report.docx', fileType: '.docx', fileSize: 512000 },
-  { filename: 'malware.exe', fileType: '.exe', fileSize: 2048000 },
-  { filename: 'suspicious.apk', fileType: '.apk', fileSize: 5120000 },
-  { filename: 'script.bat', fileType: '.bat', fileSize: 8192 },
+  { filename: 'document.pdf', fileType: '.pdf', fileSize: 245000, hash: 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6' },
+  { filename: 'image.jpg', fileType: '.jpg', fileSize: 1024000, hash: 'b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7' },
+  { filename: 'report.docx', fileType: '.docx', fileSize: 512000, hash: 'c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8' },
+  { filename: 'malware.exe', fileType: '.exe', fileSize: 2048000, hash: 'd4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9' },
+  { filename: 'suspicious.apk', fileType: '.apk', fileSize: 5120000, hash: 'e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0' },
+  { filename: 'script.bat', fileType: '.bat', fileSize: 8192, hash: 'f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1' },
 ];
 
 export function generateRandomMessage(): {
